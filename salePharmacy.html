@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PharmaFlow — POS Bán Hàng</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary:#1a6ef5; --primary-dark:#1258cc; --primary-light:#e8f0fe;
+  --accent:#00c896; --accent-light:#e6faf5;
+  --warning:#f5a623; --warning-light:#fff8ec;
+  --danger:#e84040; --danger-light:#fef0f0;
+  --purple:#7c3aed; --purple-light:#f3eeff;
+  --sidebar-width:200px; --sidebar-bg:#1a2332; --sidebar-text:#8ba3bf;
+  --bg:#f4f7fc; --card:#fff; --text:#1a2332; --text-muted:#6b7a90;
+  --border:#e4ebf5; --radius:12px; --shadow:0 2px 12px rgba(26,110,245,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Be Vietnam Pro',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;}
+
+/* SIDEBAR */
+.sidebar{width:var(--sidebar-width);background:var(--sidebar-bg);position:fixed;top:0;left:0;height:100vh;display:flex;flex-direction:column;z-index:100;}
+.sidebar-brand{padding:20px 16px 16px;border-bottom:1px solid rgba(255,255,255,.06);}
+.sidebar-brand .logo-text{font-size:18px;font-weight:700;color:#fff;}
+.sidebar-brand .logo-text span{color:var(--primary);}
+.sidebar-role{margin:10px 10px 6px;padding:7px 10px;background:rgba(26,110,245,.12);border-radius:7px;}
+.sidebar-role .role-label{font-size:10px;color:#4a7aaa;text-transform:uppercase;letter-spacing:.7px;font-weight:600;}
+.sidebar-role .role-name{font-size:12px;color:#7eb8ff;font-weight:600;margin-top:1px;}
+.nav-section{padding:12px 10px 3px;font-size:10px;color:#3d5a7a;text-transform:uppercase;letter-spacing:.7px;font-weight:600;}
+.nav-item{margin:2px 6px;}
+.nav-link{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:7px;color:var(--sidebar-text);font-size:13px;font-weight:500;text-decoration:none;transition:all .18s;}
+.nav-link i{font-size:15px;width:18px;text-align:center;}
+.nav-link:hover{background:rgba(255,255,255,.06);color:#cce0ff;}
+.nav-link.active{background:rgba(26,110,245,.2);color:#7eb8ff;}
+.nav-link.active i{color:var(--primary);}
+.sidebar-footer{margin-top:auto;padding:14px 10px;border-top:1px solid rgba(255,255,255,.06);}
+.sidebar-user{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:7px;cursor:pointer;}
+.avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--primary),#5ba3ff);display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:12px;}
+.user-info .user-name{font-size:12px;font-weight:600;color:#d0e4ff;}
+.user-info .user-role{font-size:10px;color:#4a7aaa;}
+
+/* MAIN */
+.main{margin-left:var(--sidebar-width);flex:1;display:flex;flex-direction:column;height:100vh;overflow:hidden;}
+.topbar{background:#fff;border-bottom:1px solid var(--border);padding:0 20px;height:54px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.topbar-left{display:flex;align-items:center;gap:12px;}
+.topbar-title{font-size:14px;font-weight:700;}
+.shift-info{background:var(--accent-light);color:#007a5a;padding:4px 12px;border-radius:16px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px;}
+.shift-dot{width:7px;height:7px;background:var(--accent);border-radius:50%;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.topbar-right{display:flex;align-items:center;gap:8px;}
+.icon-btn{width:34px;height:34px;border-radius:7px;border:none;background:var(--bg);color:var(--text-muted);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .18s;}
+.icon-btn:hover{background:var(--primary-light);color:var(--primary);}
+.clock{font-size:14px;font-weight:700;color:var(--text);min-width:65px;text-align:right;}
+
+/* STATS BAR */
+.stats-bar{padding:8px 16px;background:var(--bg);border-bottom:1px solid var(--border);display:flex;gap:20px;flex-shrink:0;}
+.stat-mini{display:flex;align-items:center;gap:6px;}
+.stat-mini-icon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;}
+.stat-mini-icon.blue{background:var(--primary-light);color:var(--primary);}
+.stat-mini-icon.green{background:var(--accent-light);color:var(--accent);}
+.stat-mini-icon.orange{background:var(--warning-light);color:var(--warning);}
+.stat-mini-val{font-size:14px;font-weight:700;}
+.stat-mini-lbl{font-size:11px;color:var(--text-muted);}
+
+/* POS LAYOUT */
+.pos-layout{flex:1;display:grid;grid-template-columns:1fr 380px;overflow:hidden;}
+
+/* LEFT */
+.pos-left{display:flex;flex-direction:column;overflow:hidden;border-right:1px solid var(--border);background:var(--bg);}
+.search-area{padding:12px 14px;background:#fff;border-bottom:1px solid var(--border);}
+.search-big{display:flex;align-items:center;gap:10px;background:var(--bg);border:2px solid var(--primary);border-radius:10px;padding:9px 14px;}
+.search-big input{border:none;background:transparent;outline:none;font-size:14px;font-family:inherit;width:100%;color:var(--text);}
+.search-big input::placeholder{color:#b0bdc9;}
+.search-big i{font-size:17px;color:var(--primary);}
+.scan-btn{padding:6px 13px;background:var(--primary);color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:5px;white-space:nowrap;}
+.filter-row{display:flex;gap:6px;padding:9px 14px;background:#fff;border-bottom:1px solid var(--border);overflow-x:auto;}
+.filter-chip{padding:4px 12px;border-radius:16px;border:1px solid var(--border);background:#fff;font-size:12px;font-weight:500;color:var(--text-muted);cursor:pointer;white-space:nowrap;transition:all .18s;}
+.filter-chip.active{background:var(--primary);color:#fff;border-color:var(--primary);}
+.filter-chip:hover:not(.active){border-color:var(--primary);color:var(--primary);}
+.product-grid{flex:1;overflow-y:auto;padding:12px 14px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-content:start;}
+.product-card{background:var(--card);border-radius:10px;border:1px solid var(--border);padding:11px;cursor:pointer;transition:all .18s;display:flex;flex-direction:column;gap:5px;}
+.product-card:hover{border-color:var(--primary);box-shadow:0 3px 12px rgba(26,110,245,.12);transform:translateY(-1px);}
+.product-card.added{border-color:var(--accent);background:var(--accent-light);}
+.product-card-name{font-size:12.5px;font-weight:600;line-height:1.3;}
+.product-card-sub{font-size:11px;color:var(--text-muted);}
+.product-card-price{font-size:13px;font-weight:700;color:var(--primary);}
+.product-card-bottom{display:flex;align-items:center;justify-content:space-between;}
+.product-type{font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;}
+.type-otc{background:#e8fff4;color:#166534;}
+.type-rx{background:var(--purple-light);color:var(--purple);}
+.stock-count{font-size:11px;color:var(--text-muted);}
+.fefo-dot{width:6px;height:6px;background:#f5a623;border-radius:50%;display:inline-block;margin-right:2px;}
+
+/* RIGHT PANEL */
+.pos-right{display:flex;flex-direction:column;background:#fff;overflow:hidden;}
+
+/* CART HEADER */
+.cart-header{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.cart-title{font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px;}
+.cart-count{background:var(--primary);color:#fff;font-size:11px;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;}
+.cart-clear{font-size:12px;color:var(--danger);cursor:pointer;background:none;border:none;font-family:inherit;font-weight:600;display:flex;align-items:center;gap:4px;}
+
+/* CART ITEMS — scrollable */
+.cart-items{flex:1;overflow-y:auto;padding:0;}
+.cart-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--text-muted);gap:10px;padding:24px;}
+.cart-empty i{font-size:40px;opacity:.3;}
+.cart-empty p{font-size:13px;}
+
+.cart-item{display:flex;align-items:flex-start;gap:10px;padding:11px 16px;border-bottom:1px solid var(--border);transition:background .15s;}
+.cart-item:hover{background:#fafbff;}
+.cart-item-left{flex:1;min-width:0;}
+.cart-item-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px;}
+.cart-item-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.cart-item-lot{font-size:11px;color:var(--text-muted);}
+.rx-pill{font-size:10px;font-weight:700;padding:1px 7px;border-radius:10px;background:var(--purple-light);color:var(--purple);display:inline-flex;align-items:center;gap:3px;}
+.rx-pill i{font-size:10px;}
+.prescription-status{display:flex;align-items:center;gap:5px;margin-top:5px;}
+.prescription-ok{font-size:11px;color:var(--accent);font-weight:600;display:flex;align-items:center;gap:3px;}
+.prescription-missing{font-size:11px;color:var(--danger);font-weight:600;display:flex;align-items:center;gap:3px;}
+.btn-upload-rx{padding:3px 9px;background:var(--purple-light);border:1px solid #c4b5fd;color:var(--purple);border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:4px;transition:all .15s;}
+.btn-upload-rx:hover{background:var(--purple);color:#fff;}
+
+/* QTY CONTROL */
+.cart-item-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;}
+.qty-ctrl{display:flex;align-items:center;gap:6px;}
+.qty-btn{width:26px;height:26px;border-radius:7px;border:1px solid var(--border);background:var(--bg);color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;transition:all .18s;line-height:1;}
+.qty-btn:hover{background:var(--primary);color:#fff;border-color:var(--primary);}
+.qty-btn.minus:hover{background:var(--danger);border-color:var(--danger);}
+.qty-num{font-size:14px;font-weight:700;min-width:24px;text-align:center;}
+.item-total{font-size:13px;font-weight:700;color:var(--primary);}
+.item-remove{width:22px;height:22px;background:none;border:none;color:#ccc;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;border-radius:5px;transition:all .15s;}
+.item-remove:hover{color:#fff;background:var(--danger);}
+
+/* CHECKOUT AREA */
+.checkout-area{padding:12px 16px 14px;border-top:2px solid var(--border);flex-shrink:0;}
+.summary-row{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:5px;}
+.summary-row .label{color:var(--text-muted);}
+.summary-row.total{font-size:17px;font-weight:800;margin:8px 0 12px;border-top:2px solid var(--border);padding-top:8px;}
+.vat-tag{font-size:10px;background:var(--primary-light);color:var(--primary);padding:1px 6px;border-radius:4px;margin-left:4px;}
+.payment-methods{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+.pay-btn{padding:9px;border-radius:8px;border:2px solid var(--border);background:#fff;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .18s;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--text-muted);}
+.pay-btn i{font-size:17px;}
+.pay-btn.active{border-color:var(--primary);color:var(--primary);background:var(--primary-light);}
+.pay-btn:hover:not(.active){background:var(--bg);}
+.btn-checkout{width:100%;padding:12px;background:var(--primary);color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .18s;}
+.btn-checkout:hover{background:var(--primary-dark);}
+.btn-checkout:disabled{background:#b0bdc9;cursor:not-allowed;}
+.btn-receipt{width:100%;padding:8px;background:transparent;border:1px solid var(--border);border-radius:8px;color:var(--text-muted);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;margin-top:8px;transition:all .18s;}
+.btn-receipt:hover{border-color:var(--accent);color:var(--accent);}
+
+/* RX LOCK ROW */
+.rx-lock-row{display:none;background:var(--purple-light);border:1px solid #c4b5fd;border-radius:8px;padding:8px 12px;margin-bottom:10px;align-items:flex-start;gap:8px;font-size:12px;color:#5b21b6;}
+.rx-lock-row.show{display:flex;}
+.rx-lock-row strong{font-weight:700;}
+.rx-lock-row small{display:block;color:#7c3aed;margin-top:2px;font-size:11px;}
+
+/* OVERLAY MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(10,15,28,.6);z-index:9999;align-items:center;justify-content:center;backdrop-filter:blur(2px);}
+.modal-overlay.show{display:flex;}
+.modal-box{background:#fff;border-radius:16px;width:420px;box-shadow:0 24px 64px rgba(0,0,0,.3);overflow:hidden;animation:slideUp .25s ease;}
+@keyframes slideUp{from{transform:translateY(24px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-header{padding:18px 20px 0;display:flex;align-items:flex-start;justify-content:space-between;}
+.modal-header-title{font-size:16px;font-weight:700;}
+.modal-close{width:30px;height:30px;border-radius:8px;background:var(--bg);border:none;color:var(--text-muted);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;}
+.modal-close:hover{background:var(--danger-light);color:var(--danger);}
+.modal-body{padding:16px 20px 20px;}
+
+/* RX MODAL */
+.rx-modal-icon{width:60px;height:60px;border-radius:16px;background:var(--purple-light);display:flex;align-items:center;justify-content:center;font-size:28px;color:var(--purple);margin:0 auto 14px;}
+.rx-drug-badge{display:inline-flex;align-items:center;gap:6px;background:var(--purple-light);color:var(--purple);padding:5px 12px;border-radius:20px;font-size:13px;font-weight:600;margin-bottom:14px;}
+.upload-zone{border:2px dashed #c4b5fd;border-radius:12px;padding:24px;text-align:center;cursor:pointer;transition:all .2s;background:var(--purple-light);}
+.upload-zone:hover{border-color:var(--purple);background:#ede9fe;}
+.upload-zone i{font-size:36px;color:var(--purple);margin-bottom:8px;display:block;}
+.upload-zone p{font-size:13px;font-weight:600;color:var(--purple);}
+.upload-zone small{font-size:11px;color:#7c3aed;}
+.upload-preview{display:none;border-radius:10px;overflow:hidden;border:2px solid var(--accent);position:relative;}
+.upload-preview img{width:100%;display:block;max-height:200px;object-fit:cover;}
+.upload-preview-label{position:absolute;bottom:0;left:0;right:0;background:rgba(0,200,150,.85);color:#fff;text-align:center;font-size:12px;font-weight:600;padding:6px;}
+.upload-preview .remove-img{position:absolute;top:6px;right:6px;width:24px;height:24px;background:#fff;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--danger);}
+.rx-rules{background:#f8f5ff;border-radius:8px;padding:10px 12px;margin-top:12px;}
+.rx-rules p{font-size:11.5px;color:#5b21b6;display:flex;align-items:flex-start;gap:6px;margin-bottom:4px;}
+.rx-rules p:last-child{margin-bottom:0;}
+.rx-rules i{flex-shrink:0;margin-top:1px;}
+.modal-footer{display:flex;gap:8px;padding:0 20px 18px;}
+.btn-modal-cancel{flex:1;padding:10px;background:var(--bg);border:1px solid var(--border);border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;color:var(--text-muted);}
+.btn-modal-confirm{flex:2;padding:10px;background:var(--purple);border:none;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;color:#fff;display:flex;align-items:center;justify-content:center;gap:6px;}
+.btn-modal-confirm:hover{background:#6d28d9;}
+.btn-modal-confirm:disabled{background:#c4b5fd;cursor:not-allowed;}
+
+/* RECEIPT MODAL */
+.receipt-box{text-align:center;}
+.receipt-icon{font-size:48px;color:var(--accent);margin-bottom:10px;}
+.receipt-items-list{background:var(--bg);border-radius:8px;padding:12px;font-size:12.5px;text-align:left;max-height:160px;overflow-y:auto;margin:12px 0;}
+.receipt-item-row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);}
+.receipt-item-row:last-child{border-bottom:none;}
+.receipt-divider{border:none;border-top:2px dashed var(--border);margin:8px 0;}
+
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-thumb{background:#d0dff0;border-radius:2px;}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-brand"><div class="logo-text">Pharma<span>Flow</span></div></div>
+  <div class="sidebar-role">
+    <div class="role-label">Vai trò</div>
+    <div class="role-name">Nhân viên BH</div>
+  </div>
+  <div class="nav-section">Bán hàng</div>
+  <div class="nav-item"><a href="#" class="nav-link active"><i class="bi bi-cart3"></i> Bán hàng (POS)</a></div>
+  <div class="nav-item"><a href="#" class="nav-link"><i class="bi bi-receipt"></i> Hóa đơn</a></div>
+  <div class="nav-section">Kho (xem)</div>
+  <div class="nav-item"><a href="#" class="nav-link"><i class="bi bi-archive"></i> Tồn kho</a></div>
+  <div class="nav-item"><a href="#" class="nav-link"><i class="bi bi-calendar-x"></i> Cận date</a></div>
+  <div class="sidebar-footer">
+    <div class="sidebar-user">
+      <div class="avatar">MT</div>
+      <div class="user-info">
+        <div class="user-name">Minh Tuấn</div>
+        <div class="user-role">Nhân viên BH</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-title"><i class="bi bi-cart3" style="color:var(--primary)"></i> Điểm bán hàng POS</div>
+      <div class="shift-info"><span class="shift-dot"></span> Ca chiều đang hoạt động</div>
+    </div>
+    <div class="topbar-right">
+      <div class="clock" id="clock">18:42</div>
+      <button class="icon-btn" title="Hóa đơn gần đây"><i class="bi bi-clock-history"></i></button>
+      <button class="icon-btn"><i class="bi bi-bell-fill"></i></button>
+    </div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-mini">
+      <div class="stat-mini-icon blue"><i class="bi bi-receipt"></i></div>
+      <div><div class="stat-mini-val">47</div><div class="stat-mini-lbl">Hóa đơn hôm nay</div></div>
+    </div>
+    <div class="stat-mini">
+      <div class="stat-mini-icon green"><i class="bi bi-cash"></i></div>
+      <div><div class="stat-mini-val">12,4M</div><div class="stat-mini-lbl">Doanh thu ca chiều</div></div>
+    </div>
+    <div class="stat-mini">
+      <div class="stat-mini-icon orange"><i class="bi bi-exclamation-triangle"></i></div>
+      <div><div class="stat-mini-val">3</div><div class="stat-mini-lbl">Thuốc FEFO ưu tiên</div></div>
+    </div>
+  </div>
+
+  <div class="pos-layout">
+    <!-- LEFT: PRODUCT SEARCH -->
+    <div class="pos-left">
+      <div class="search-area">
+        <div class="search-big">
+          <i class="bi bi-search"></i>
+          <input type="text" id="searchInput" placeholder="Tìm tên thuốc, hoạt chất, SKU..." oninput="filterProducts(this.value)">
+          <button class="scan-btn" onclick="toggleScanMode()"><i class="bi bi-upc-scan"></i> Quét mã</button>
+        </div>
+      </div>
+      <div class="filter-row">
+        <div class="filter-chip active" onclick="filterCat(this,'all')">Tất cả</div>
+        <div class="filter-chip" onclick="filterCat(this,'otc')">OTC</div>
+        <div class="filter-chip" onclick="filterCat(this,'rx')">Kê đơn</div>
+        <div class="filter-chip" onclick="filterCat(this,'fefo')" style="color:#c9860a;border-color:#fde8b3;background:#fff8ec">⚠ FEFO ưu tiên</div>
+        <div class="filter-chip" onclick="filterCat(this,'vitamin')">Vitamin</div>
+        <div class="filter-chip" onclick="filterCat(this,'antibiotic')">Kháng sinh</div>
+      </div>
+      <div class="product-grid" id="productGrid"></div>
+    </div>
+
+    <!-- RIGHT: CART + CHECKOUT -->
+    <div class="pos-right">
+      <div class="cart-header">
+        <div class="cart-title">
+          <i class="bi bi-cart-fill" style="color:var(--primary)"></i>
+          Giỏ hàng
+          <span class="cart-count" id="cartCount">0</span>
+        </div>
+        <button class="cart-clear" onclick="clearCart()"><i class="bi bi-trash3"></i> Xóa tất cả</button>
+      </div>
+
+      <!-- CART ITEMS LIST -->
+      <div class="cart-items" id="cartItems">
+        <div class="cart-empty">
+          <i class="bi bi-cart-x"></i>
+          <p>Chưa có sản phẩm</p>
+          <p style="font-size:11px;color:var(--text-muted)">Tìm kiếm hoặc quét mã để thêm vào giỏ</p>
+        </div>
+      </div>
+
+      <!-- CHECKOUT AREA -->
+      <div class="checkout-area">
+        <!-- RX LOCK WARNING -->
+        <div class="rx-lock-row" id="rxLockRow">
+          <i class="bi bi-shield-lock-fill" style="font-size:18px;flex-shrink:0;color:var(--purple)"></i>
+          <div>
+            <strong>Có thuốc kê đơn (Rx) trong giỏ</strong>
+            <small>Yêu cầu xác nhận đơn thuốc từ bác sĩ trước khi thanh toán.</small>
+          </div>
+        </div>
+
+        <div class="summary-row">
+          <span class="label">Tạm tính</span>
+          <span id="subtotal">0 ₫</span>
+        </div>
+        <div class="summary-row">
+          <span class="label">VAT (10%) <span class="vat-tag">Hiển thị</span></span>
+          <span id="vatAmount">0 ₫</span>
+        </div>
+        <div class="summary-row">
+          <span class="label">Chiết khấu</span>
+          <span style="color:var(--accent)">— 0 ₫</span>
+        </div>
+        <div class="summary-row total">
+          <span>TỔNG CỘNG</span>
+          <span id="total" style="color:var(--primary)">0 ₫</span>
+        </div>
+
+        <div class="payment-methods">
+          <button class="pay-btn active" onclick="selectPayment(this)"><i class="bi bi-cash-coin"></i>Tiền mặt</button>
+          <button class="pay-btn" onclick="selectPayment(this)"><i class="bi bi-credit-card"></i>Thẻ/Ví</button>
+        </div>
+
+        <button class="btn-checkout" id="btnCheckout" onclick="checkout()">
+          <i class="bi bi-bag-check-fill"></i> Thanh toán
+        </button>
+        <button class="btn-receipt" onclick="printPreview()">
+          <i class="bi bi-printer"></i> In hóa đơn tạm
+        </button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ============================================================
+     MODAL: YÊU CẦU ĐƠN THUỐC (Rx Prescription)
+     ============================================================ -->
+<div class="modal-overlay" id="rxModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div>
+        <div class="modal-header-title" style="color:var(--purple)">
+          <i class="bi bi-file-earmark-medical-fill"></i> Xác nhận đơn thuốc kê đơn
+        </div>
+      </div>
+      <button class="modal-close" onclick="closeRxModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body">
+      <div style="text-align:center;margin-bottom:14px">
+        <div class="rx-modal-icon"><i class="bi bi-file-earmark-medical-fill"></i></div>
+        <div id="rxDrugList" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:10px"></div>
+        <p style="font-size:13px;color:var(--text-muted)">Các thuốc trên yêu cầu <strong style="color:var(--purple)">đơn thuốc hợp lệ</strong> từ bác sĩ theo quy định của Cục Quản lý Dược.</p>
+      </div>
+
+      <!-- UPLOAD ZONE -->
+      <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+        <i class="bi bi-camera-fill"></i>
+        <p>Chụp hoặc tải ảnh đơn thuốc</p>
+        <small>Nhấn để chọn file — JPG, PNG, PDF (tối đa 5MB)</small>
+      </div>
+      <div class="upload-preview" id="uploadPreview">
+        <img id="previewImg" src="" alt="Đơn thuốc">
+        <div class="upload-preview-label"><i class="bi bi-check-circle-fill"></i> Đơn thuốc đã tải lên</div>
+        <button class="remove-img" onclick="removePreview(event)"><i class="bi bi-x"></i></button>
+      </div>
+      <input type="file" id="fileInput" accept="image/*,.pdf" style="display:none" onchange="handleFileUpload(this)">
+
+      <div class="rx-rules">
+        <p><i class="bi bi-info-circle-fill"></i> Đơn thuốc phải còn trong thời hạn hiệu lực (không quá 5 ngày với thuốc thường).</p>
+        <p><i class="bi bi-info-circle-fill"></i> Ảnh phải rõ nét, hiển thị đủ tên bác sĩ, chữ ký và con dấu cơ sở y tế.</p>
+        <p><i class="bi bi-info-circle-fill"></i> Hệ thống sẽ lưu ảnh đơn thuốc vào hồ sơ giao dịch theo yêu cầu GPP.</p>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-modal-cancel" onclick="closeRxModal()">Hủy</button>
+      <button class="btn-modal-confirm" id="btnConfirmRx" onclick="confirmRxAndCheckout()" disabled>
+        <i class="bi bi-shield-check"></i> Xác nhận & Thanh toán
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     MODAL: THANH TOÁN THÀNH CÔNG
+     ============================================================ -->
+<div class="modal-overlay" id="receiptModal">
+  <div class="modal-box">
+    <div class="modal-body receipt-box" style="padding:24px 20px">
+      <div class="receipt-icon"><i class="bi bi-check-circle-fill"></i></div>
+      <div style="font-size:18px;font-weight:800;margin-bottom:4px">Thanh toán thành công!</div>
+      <div style="font-size:12px;color:var(--text-muted);margin-bottom:14px" id="invoiceNo">Hóa đơn #INV-2026-0748</div>
+      <div class="receipt-items-list" id="receiptItemsList"></div>
+      <hr class="receipt-divider">
+      <div style="display:flex;justify-content:space-between;font-size:15px;font-weight:800;margin-bottom:14px">
+        <span>Tổng thanh toán</span>
+        <span id="modalTotal" style="color:var(--primary)">0 ₫</span>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button onclick="printReceipt()" style="flex:1;padding:10px;background:var(--bg);border:1px solid var(--border);border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;color:var(--text-muted)">
+          <i class="bi bi-printer"></i> In hóa đơn
+        </button>
+        <button onclick="closeReceiptModal()" style="flex:2;padding:10px;background:var(--primary);border:none;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;color:#fff">
+          <i class="bi bi-plus-circle-fill"></i> Hóa đơn mới
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// ─── DATA ────────────────────────────────────────────────────────────────────
+const products = [
+  { id:1, name:'Paracetamol 500mg',   sub:'Paracetamol · Domesco',      price:7000,  type:'otc', stock:15,  lot:'L2403', fefo:false, cat:'otc' },
+  { id:2, name:'Vitamin C 1000mg',    sub:'Ascorbic acid · Imexpharm',  price:6000,  type:'otc', stock:340, lot:'L2405', fefo:false, cat:'vitamin' },
+  { id:3, name:'Amoxicillin 250mg',   sub:'Amoxicillin · DHG Pharma',   price:8500,  type:'rx',  stock:48,  lot:'L2401', fefo:true,  cat:'antibiotic' },
+  { id:4, name:'Omeprazole 20mg',     sub:'Omeprazole · Pymepharco',    price:6000,  type:'rx',  stock:210, lot:'L2402', fefo:false, cat:'rx' },
+  { id:5, name:'Cetirizine 10mg',     sub:'Cetirizine HCl · Stada',     price:6000,  type:'otc', stock:82,  lot:'L2318', fefo:true,  cat:'otc' },
+  { id:6, name:'Metformin 500mg',     sub:'Metformin · DHG Pharma',     price:4000,  type:'rx',  stock:22,  lot:'L2315', fefo:false, cat:'rx' },
+  { id:7, name:'Vitamin B Complex',   sub:'Multi-vitamin · Dược HG',    price:5000,  type:'otc', stock:120, lot:'L2402', fefo:false, cat:'vitamin' },
+  { id:8, name:'Ibuprofen 400mg',     sub:'Ibuprofen · Savipharm',      price:8000,  type:'otc', stock:95,  lot:'L2404', fefo:false, cat:'otc' },
+  { id:9, name:'Azithromycin 500mg',  sub:'Azithromycin · Imexpharm',   price:15000, type:'rx',  stock:60,  lot:'L2406', fefo:false, cat:'antibiotic' },
+];
+
+let cart = [];
+let currentFilter = 'all';
+let rxConfirmed = false; // has user uploaded prescription?
+
+// ─── HELPERS ─────────────────────────────────────────────────────────────────
+const fmt = n => n.toLocaleString('vi-VN') + ' ₫';
+const hasRxItems = () => cart.some(x => x.type === 'rx');
+const allRxConfirmed = () => !hasRxItems() || rxConfirmed;
+
+// ─── PRODUCT GRID ─────────────────────────────────────────────────────────────
+function renderProducts(list) {
+  document.getElementById('productGrid').innerHTML = list.map(p => {
+    const inCart = cart.find(c => c.id === p.id);
+    return `<div class="product-card ${inCart ? 'added' : ''}" onclick="addToCart(${p.id})">
+      <div class="product-card-name">${p.fefo ? '<span class="fefo-dot"></span>' : ''}${p.name}</div>
+      <div class="product-card-sub">${p.sub}</div>
+      <div class="product-card-price">${fmt(p.price)}</div>
+      <div class="product-card-bottom">
+        <span class="product-type type-${p.type}">${p.type === 'rx' ? '🔒 Kê đơn' : 'OTC'}</span>
+        <span class="stock-count">Còn: ${p.stock}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterProducts(q) {
+  const f = q.toLowerCase();
+  const list = products.filter(p => {
+    const matchCat =
+      currentFilter === 'all' ? true :
+      currentFilter === 'fefo' ? p.fefo :
+      currentFilter === 'otc' ? p.type === 'otc' :
+      currentFilter === 'rx' ? p.type === 'rx' :
+      p.cat === currentFilter;
+    return matchCat && (p.name.toLowerCase().includes(f) || p.sub.toLowerCase().includes(f));
+  });
+  renderProducts(list);
+}
+
+function filterCat(el, cat) {
+  currentFilter = cat;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  filterProducts(document.getElementById('searchInput').value);
+}
+
+// ─── CART ────────────────────────────────────────────────────────────────────
+function addToCart(id) {
+  const p = products.find(x => x.id === id);
+  const existing = cart.find(x => x.id === id);
+  if (existing) { existing.qty++; }
+  else {
+    cart.push({ ...p, qty: 1 });
+    // If new RX item added, reset confirmation
+    if (p.type === 'rx') rxConfirmed = false;
+  }
+  renderCart();
+  filterProducts(document.getElementById('searchInput').value);
+}
+
+function removeFromCart(id) {
+  const item = cart.find(x => x.id === id);
+  cart = cart.filter(x => x.id !== id);
+  // If removed item was rx and no more rx, no need to re-confirm
+  if (item && item.type === 'rx' && !hasRxItems()) rxConfirmed = false;
+  renderCart();
+  filterProducts(document.getElementById('searchInput').value);
+}
+
+function changeQty(id, delta) {
+  const item = cart.find(x => x.id === id);
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) { removeFromCart(id); return; }
+  renderCart();
+}
+
+function clearCart() {
+  cart = [];
+  rxConfirmed = false;
+  renderCart();
+  filterProducts(document.getElementById('searchInput').value);
+}
+
+function renderCart() {
+  const el = document.getElementById('cartItems');
+  const countEl = document.getElementById('cartCount');
+  const totalQty = cart.reduce((s, x) => s + x.qty, 0);
+  countEl.textContent = totalQty;
+
+  // RX lock row
+  const rxLock = document.getElementById('rxLockRow');
+  if (hasRxItems() && !rxConfirmed) {
+    rxLock.classList.add('show');
+  } else {
+    rxLock.classList.remove('show');
+  }
+
+  // Checkout button state
+  const btn = document.getElementById('btnCheckout');
+  if (cart.length === 0) {
+    btn.disabled = false;
+  } else if (hasRxItems() && !rxConfirmed) {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="bi bi-file-earmark-medical-fill"></i> Xác nhận đơn thuốc & Thanh toán';
+    btn.style.background = 'var(--purple)';
+  } else {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="bi bi-bag-check-fill"></i> Thanh toán';
+    btn.style.background = '';
+  }
+
+  if (cart.length === 0) {
+    el.innerHTML = `<div class="cart-empty">
+      <i class="bi bi-cart-x"></i>
+      <p>Chưa có sản phẩm</p>
+      <p style="font-size:11px;color:var(--text-muted)">Tìm kiếm hoặc quét mã để thêm vào giỏ</p>
+    </div>`;
+    updateSummary(0);
+    return;
+  }
+
+  el.innerHTML = cart.map(item => {
+    const isRx = item.type === 'rx';
+    const rxStatus = isRx ? (rxConfirmed
+      ? `<span class="prescription-ok"><i class="bi bi-check-circle-fill"></i> Đơn thuốc đã xác nhận</span>`
+      : `<span class="prescription-missing"><i class="bi bi-exclamation-circle-fill"></i> Chưa có đơn thuốc</span>
+         <button class="btn-upload-rx" onclick="openRxModal(${item.id})"><i class="bi bi-camera-fill"></i> Tải đơn lên</button>`)
+      : '';
+
+    return `<div class="cart-item" id="cart-item-${item.id}">
+      <div class="cart-item-left">
+        <div class="cart-item-name">${item.fefo ? '<span class="fefo-dot"></span>' : ''}${item.name}</div>
+        <div class="cart-item-meta">
+          <span class="cart-item-lot">Lô: ${item.lot}</span>
+          ${isRx ? `<span class="rx-pill"><i class="bi bi-shield-lock-fill"></i> Kê đơn</span>` : `<span class="product-type type-otc">OTC</span>`}
+        </div>
+        ${isRx ? `<div class="prescription-status">${rxStatus}</div>` : ''}
+      </div>
+      <div class="cart-item-right">
+        <div class="qty-ctrl">
+          <button class="qty-btn minus" onclick="changeQty(${item.id},-1)" title="Giảm">−</button>
+          <span class="qty-num">${item.qty}</span>
+          <button class="qty-btn" onclick="changeQty(${item.id},1)" title="Tăng">+</button>
+        </div>
+        <div class="item-total">${fmt(item.price * item.qty)}</div>
+        <button class="item-remove" onclick="removeFromCart(${item.id})" title="Xóa"><i class="bi bi-trash3-fill"></i></button>
+      </div>
+    </div>`;
+  }).join('');
+
+  const subtotal = cart.reduce((s, x) => s + x.price * x.qty, 0);
+  updateSummary(subtotal);
+}
+
+function updateSummary(subtotal) {
+  const vat = Math.round(subtotal * 0.1);
+  document.getElementById('subtotal').textContent = fmt(subtotal);
+  document.getElementById('vatAmount').textContent = fmt(vat);
+  document.getElementById('total').textContent = fmt(subtotal + vat);
+}
+
+// ─── PAYMENT ─────────────────────────────────────────────────────────────────
+function selectPayment(btn) {
+  document.querySelectorAll('.pay-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function checkout() {
+  if (cart.length === 0) { alert('Giỏ hàng đang trống!'); return; }
+  // If has RX and not confirmed → open rx modal
+  if (hasRxItems() && !rxConfirmed) {
+    openRxModal(null);
+    return;
+  }
+  showReceipt();
+}
+
+// ─── RX MODAL ────────────────────────────────────────────────────────────────
+function openRxModal(triggerId) {
+  const rxItems = cart.filter(x => x.type === 'rx');
+  const drugListEl = document.getElementById('rxDrugList');
+  drugListEl.innerHTML = rxItems.map(x =>
+    `<span class="rx-drug-badge"><i class="bi bi-capsule"></i> ${x.name}</span>`
+  ).join('');
+  document.getElementById('rxModal').classList.add('show');
+  // reset upload state
+  document.getElementById('uploadZone').style.display = 'block';
+  document.getElementById('uploadPreview').style.display = 'none';
+  document.getElementById('btnConfirmRx').disabled = true;
+}
+
+function closeRxModal() {
+  document.getElementById('rxModal').classList.remove('show');
+  document.getElementById('fileInput').value = '';
+}
+
+function handleFileUpload(input) {
+  if (!input.files || !input.files[0]) return;
+  const file = input.files[0];
+  const reader = new FileReader();
+  reader.onload = e => {
+    const preview = document.getElementById('uploadPreview');
+    const img = document.getElementById('previewImg');
+    if (file.type.startsWith('image/')) {
+      img.src = e.target.result;
+    } else {
+      img.src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="160" viewBox="0 0 400 160"><rect width="400" height="160" fill="%23f3eeff"/><text x="200" y="75" text-anchor="middle" font-family="sans-serif" font-size="40" fill="%237c3aed">📄</text><text x="200" y="115" text-anchor="middle" font-family="sans-serif" font-size="14" fill="%235b21b6">' + file.name + '</text></svg>';
+    }
+    document.getElementById('uploadZone').style.display = 'none';
+    preview.style.display = 'block';
+    document.getElementById('btnConfirmRx').disabled = false;
+  };
+  reader.readAsDataURL(file);
+}
+
+function removePreview(e) {
+  e.stopPropagation();
+  document.getElementById('uploadPreview').style.display = 'none';
+  document.getElementById('uploadZone').style.display = 'block';
+  document.getElementById('fileInput').value = '';
+  document.getElementById('btnConfirmRx').disabled = true;
+}
+
+function confirmRxAndCheckout() {
+  rxConfirmed = true;
+  closeRxModal();
+  renderCart();
+  // Proceed to checkout
+  showReceipt();
+}
+
+// ─── RECEIPT ─────────────────────────────────────────────────────────────────
+function showReceipt() {
+  const total = document.getElementById('total').textContent;
+  const invoiceNo = 'INV-2026-' + String(Math.floor(Math.random()*9000)+1000);
+  document.getElementById('invoiceNo').textContent = 'Hóa đơn #' + invoiceNo;
+  document.getElementById('modalTotal').textContent = total;
+  const itemsList = cart.map(item =>
+    `<div class="receipt-item-row">
+      <span>${item.name} × ${item.qty}</span>
+      <span style="font-weight:600">${fmt(item.price * item.qty)}</span>
+    </div>`
+  ).join('');
+  document.getElementById('receiptItemsList').innerHTML = itemsList;
+  document.getElementById('receiptModal').classList.add('show');
+}
+
+function closeReceiptModal() {
+  document.getElementById('receiptModal').classList.remove('show');
+  clearCart();
+}
+
+function printReceipt() { window.print(); }
+function printPreview() { alert('Tính năng in hóa đơn tạm sẽ mở cửa sổ in...'); }
+function toggleScanMode() { alert('Chế độ quét mã vạch đang mở — Hướng camera vào mã vạch sản phẩm.'); }
+
+// ─── CLOCK ───────────────────────────────────────────────────────────────────
+function updateClock() {
+  const n = new Date();
+  document.getElementById('clock').textContent =
+    n.getHours().toString().padStart(2,'0') + ':' +
+    n.getMinutes().toString().padStart(2,'0') + ':' +
+    n.getSeconds().toString().padStart(2,'0');
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+renderProducts(products);
+</script>
+</body>
+</html>

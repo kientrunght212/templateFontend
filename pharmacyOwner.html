@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PharmaFlow — Chủ Nhà Thuốc</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #1a6ef5;
+  --primary-dark: #1258cc;
+  --primary-light: #e8f0fe;
+  --accent: #00c896;
+  --accent-light: #e6faf5;
+  --warning: #f5a623;
+  --warning-light: #fff8ec;
+  --danger: #e84040;
+  --danger-light: #fef0f0;
+  --sidebar-width: 248px;
+  --sidebar-bg: #0f1b2d;
+  --sidebar-text: #8ba3bf;
+  --sidebar-active: #1a6ef5;
+  --bg: #f4f7fc;
+  --card: #ffffff;
+  --text: #1a2332;
+  --text-muted: #6b7a90;
+  --border: #e4ebf5;
+  --radius: 12px;
+  --shadow: 0 2px 12px rgba(26,110,245,0.08);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Be Vietnam Pro', sans-serif; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+
+/* SIDEBAR */
+.sidebar {
+  width: var(--sidebar-width);
+  background: var(--sidebar-bg);
+  position: fixed; top: 0; left: 0; height: 100vh;
+  display: flex; flex-direction: column;
+  z-index: 100;
+  transition: width .25s;
+}
+.sidebar-brand {
+  padding: 22px 20px 18px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.sidebar-brand .logo-text {
+  font-size: 20px; font-weight: 700; color: #fff; letter-spacing: -.3px;
+}
+.sidebar-brand .logo-text span { color: var(--primary); }
+.sidebar-role {
+  margin: 0 12px 8px;
+  padding: 8px 12px;
+  background: rgba(26,110,245,0.15);
+  border-radius: 8px;
+  margin-top: 16px;
+}
+.sidebar-role .role-label { font-size: 10px; color: #4a7aaa; text-transform: uppercase; letter-spacing: .8px; font-weight: 600; }
+.sidebar-role .role-name { font-size: 13px; color: #fff; font-weight: 600; margin-top: 2px; }
+
+.nav-section { padding: 16px 12px 4px; font-size: 10px; color: #3d5a7a; text-transform: uppercase; letter-spacing: .8px; font-weight: 600; }
+.nav-item { margin: 2px 8px; }
+.nav-link {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px; border-radius: 8px;
+  color: var(--sidebar-text); font-size: 13.5px; font-weight: 500;
+  text-decoration: none; transition: all .18s;
+}
+.nav-link i { font-size: 16px; width: 20px; text-align: center; }
+.nav-link:hover { background: rgba(255,255,255,0.06); color: #cce0ff; }
+.nav-link.active { background: rgba(26,110,245,0.2); color: #5ba3ff; }
+.nav-link.active i { color: var(--primary); }
+.nav-link .badge-nav {
+  margin-left: auto; background: var(--danger); color: #fff;
+  font-size: 10px; padding: 1px 6px; border-radius: 10px; font-weight: 600;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 16px 12px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+.sidebar-user {
+  display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+  border-radius: 8px; cursor: pointer; transition: background .18s;
+}
+.sidebar-user:hover { background: rgba(255,255,255,0.06); }
+.avatar {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), #5ba3ff);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; color: #fff; font-size: 13px;
+}
+.user-info .user-name { font-size: 13px; font-weight: 600; color: #d0e4ff; }
+.user-info .user-role { font-size: 11px; color: #4a7aaa; }
+
+/* MAIN */
+.main { margin-left: var(--sidebar-width); flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+/* TOPBAR */
+.topbar {
+  background: #fff; border-bottom: 1px solid var(--border);
+  padding: 0 28px; height: 58px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 50;
+  box-shadow: 0 1px 0 var(--border);
+}
+.topbar-left { display: flex; align-items: center; gap: 16px; }
+.topbar-title { font-size: 15px; font-weight: 600; color: var(--text); }
+.breadcrumb-bar { font-size: 12px; color: var(--text-muted); }
+.search-box {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 12px; min-width: 220px;
+}
+.search-box input { border: none; background: transparent; outline: none; font-size: 13px; color: var(--text); width: 100%; font-family: inherit; }
+.search-box i { color: var(--text-muted); font-size: 14px; }
+
+.topbar-right { display: flex; align-items: center; gap: 8px; }
+.icon-btn {
+  width: 36px; height: 36px; border-radius: 8px; border: none;
+  background: var(--bg); color: var(--text-muted);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: all .18s; position: relative;
+}
+.icon-btn:hover { background: var(--primary-light); color: var(--primary); }
+.icon-btn .dot {
+  position: absolute; top: 6px; right: 6px;
+  width: 7px; height: 7px; background: var(--danger); border-radius: 50%;
+  border: 2px solid #fff;
+}
+.date-pill {
+  background: var(--primary-light); color: var(--primary);
+  padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;
+}
+
+/* CONTENT */
+.content { padding: 24px 28px; flex: 1; }
+
+/* GREETING */
+.greeting { margin-bottom: 24px; }
+.greeting h1 { font-size: 22px; font-weight: 700; color: var(--text); }
+.greeting p { font-size: 13.5px; color: var(--text-muted); margin-top: 3px; }
+
+/* STATS GRID */
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+.stat-card {
+  background: var(--card); border-radius: var(--radius); padding: 20px;
+  border: 1px solid var(--border); box-shadow: var(--shadow);
+  display: flex; align-items: center; gap: 16px;
+  transition: transform .2s, box-shadow .2s;
+}
+.stat-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(26,110,245,0.12); }
+.stat-icon {
+  width: 48px; height: 48px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; flex-shrink: 0;
+}
+.stat-icon.blue { background: var(--primary-light); color: var(--primary); }
+.stat-icon.green { background: var(--accent-light); color: var(--accent); }
+.stat-icon.orange { background: var(--warning-light); color: var(--warning); }
+.stat-icon.red { background: var(--danger-light); color: var(--danger); }
+.stat-value { font-size: 22px; font-weight: 700; color: var(--text); line-height: 1; }
+.stat-label { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+.stat-change { font-size: 11.5px; font-weight: 600; margin-top: 6px; }
+.stat-change.up { color: var(--accent); }
+.stat-change.down { color: var(--danger); }
+
+/* ALERT BANNER */
+.alert-bar {
+  display: flex; gap: 12px; margin-bottom: 24px;
+}
+.alert-item {
+  flex: 1; border-radius: 10px; padding: 12px 16px;
+  display: flex; align-items: center; gap: 12px;
+  border: 1px solid;
+}
+.alert-item.warning { background: var(--warning-light); border-color: #fde8b3; color: #7a5000; }
+.alert-item.danger { background: var(--danger-light); border-color: #fcc; color: #8b1a1a; }
+.alert-item.info { background: var(--primary-light); border-color: #c5d9fd; color: #1a4a99; }
+.alert-item i { font-size: 18px; }
+.alert-item strong { font-size: 14px; font-weight: 700; }
+.alert-item span { font-size: 12.5px; display: block; }
+.alert-item .btn-alert {
+  margin-left: auto; padding: 4px 12px; border-radius: 6px; font-size: 12px;
+  font-weight: 600; border: none; cursor: pointer; white-space: nowrap;
+  font-family: inherit;
+}
+.alert-item.warning .btn-alert { background: #fde8b3; color: #7a5000; border: 1px solid #f5c842; }
+.alert-item.danger .btn-alert { background: #fcc; color: #8b1a1a; border: 1px solid #f99; }
+.alert-item.info .btn-alert { background: #c5d9fd; color: #1a4a99; border: 1px solid #93bcfc; }
+
+/* CHARTS ROW */
+.charts-row { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 24px; }
+.card { background: var(--card); border-radius: var(--radius); border: 1px solid var(--border); box-shadow: var(--shadow); }
+.card-header {
+  padding: 16px 20px 0; display: flex; align-items: center; justify-content: space-between;
+}
+.card-title { font-size: 14px; font-weight: 700; color: var(--text); }
+.card-subtitle { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.card-body { padding: 16px 20px; }
+.chart-tabs { display: flex; gap: 4px; }
+.tab-btn {
+  padding: 4px 12px; border-radius: 6px; font-size: 12px; font-weight: 600;
+  border: none; cursor: pointer; font-family: inherit; transition: all .18s;
+  background: transparent; color: var(--text-muted);
+}
+.tab-btn.active { background: var(--primary); color: #fff; }
+
+/* Simple SVG chart simulation */
+.chart-area { height: 180px; display: flex; align-items: flex-end; gap: 6px; padding: 8px 0; }
+.bar-group { flex: 1; display: flex; align-items: flex-end; gap: 2px; }
+.bar {
+  flex: 1; border-radius: 4px 4px 0 0; transition: opacity .2s;
+  cursor: pointer; position: relative;
+}
+.bar:hover { opacity: .8; }
+.bar.primary { background: var(--primary); }
+.bar.accent { background: var(--accent); opacity: .6; }
+.chart-labels { display: flex; gap: 6px; padding: 6px 0 0; }
+.chart-label { flex: 1; text-align: center; font-size: 10px; color: var(--text-muted); }
+
+/* TOP PRODUCTS */
+.product-list { list-style: none; }
+.product-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+}
+.product-item:last-child { border-bottom: none; }
+.product-rank {
+  width: 22px; height: 22px; border-radius: 6px;
+  background: var(--primary-light); color: var(--primary);
+  font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+}
+.product-rank.gold { background: #fff8e6; color: #c9860a; }
+.product-rank.silver { background: #f0f4f8; color: #6b8097; }
+.product-rank.bronze { background: #fff3ed; color: #b05a2f; }
+.product-name { font-size: 13px; font-weight: 500; flex: 1; }
+.product-meta { font-size: 11px; color: var(--text-muted); }
+.product-value { font-size: 13px; font-weight: 700; color: var(--primary); }
+
+/* TABLE SECTION */
+.tables-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { padding: 10px 12px; text-align: left; font-size: 11px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: .4px; border-bottom: 2px solid var(--border); }
+td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+tr:hover td { background: var(--bg); }
+.badge {
+  padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; display: inline-block;
+}
+.badge-success { background: var(--accent-light); color: #007a5a; }
+.badge-warning { background: var(--warning-light); color: #8a5800; }
+.badge-danger { background: var(--danger-light); color: #c00; }
+.badge-info { background: var(--primary-light); color: var(--primary-dark); }
+.badge-rx { background: #f0e8ff; color: #6b21a8; }
+.badge-otc { background: #e8fff4; color: #166534; }
+.progress-bar-wrap { width: 60px; height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 3px; background: var(--primary); }
+
+/* AI FORECAST CARD */
+.ai-card { margin-bottom: 24px; }
+.ai-header { background: linear-gradient(135deg, #0f1b2d 0%, #1a3a6b 100%); border-radius: var(--radius) var(--radius) 0 0; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; }
+.ai-title { color: #fff; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.ai-title .ai-badge { background: rgba(26,110,245,.4); color: #7eb8ff; font-size: 10px; padding: 2px 8px; border-radius: 10px; border: 1px solid rgba(26,110,245,.3); }
+.ai-body { padding: 16px 20px; }
+.forecast-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.forecast-item { background: var(--bg); border-radius: 8px; padding: 12px 14px; border: 1px solid var(--border); }
+.forecast-drug { font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+.forecast-bar-wrap { height: 4px; background: var(--border); border-radius: 2px; margin-bottom: 6px; overflow: hidden; }
+.forecast-bar { height: 100%; border-radius: 2px; }
+.forecast-bar.up { background: var(--accent); }
+.forecast-bar.down { background: var(--danger); }
+.forecast-meta { display: flex; justify-content: space-between; }
+.forecast-val { font-size: 13px; font-weight: 700; }
+.forecast-trend { font-size: 11px; font-weight: 600; }
+.forecast-trend.up { color: var(--accent); }
+.forecast-trend.down { color: var(--danger); }
+
+/* BOTTOM GRID */
+.bottom-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #d0dff0; border-radius: 3px; }
+
+/* VIEW ALL LINK */
+.view-all { font-size: 12px; color: var(--primary); text-decoration: none; font-weight: 600; }
+.view-all:hover { text-decoration: underline; }
+
+/* QUICK ACTIONS */
+.quick-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+.action-btn {
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--card); color: var(--text); font-size: 13px; font-weight: 500;
+  cursor: pointer; transition: all .18s; font-family: inherit;
+}
+.action-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+.action-btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+.action-btn.primary:hover { background: var(--primary-dark); }
+.action-btn i { font-size: 15px; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="logo-text">Pharma<span>Flow</span></div>
+  </div>
+  <div class="sidebar-role">
+    <div class="role-label">Vai trò</div>
+    <div class="role-name">Chủ Nhà Thuốc</div>
+  </div>
+
+  <div class="nav-section">Tổng quan</div>
+  <div class="nav-item">
+    <a href="#" class="nav-link active"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
+  </div>
+  <div class="nav-item">
+    <a href="#" class="nav-link"><i class="bi bi-bar-chart-line-fill"></i> Báo cáo doanh thu</a>
+  </div>
+  <div class="nav-item">
+    <a href="#" class="nav-link"><i class="bi bi-graph-up-arrow"></i> Theo dõi lợi nhuận</a>
+  </div>
+  <div class="nav-item">
+    <a href="#" class="nav-link"><i class="bi bi-stars"></i> Dự báo AI</a>
+  </div>
+
+  <div class="nav-section">Quản lý</div>
+  <div class="nav-item">
+    <a href="#" class="nav-link"><i class="bi bi-capsule"></i> Danh mục thuốc</a>
+  </div>
+  <div class="nav-item">
+    <a href="#" class="nav-link"><i class="bi bi-archive-fill"></i> Quản lý kho <span class="badge-nav">3</span></a>
+  </div>
+  <div class="nav-item">
+    <a href="#" class="nav-link"><i class="bi bi-truck"></i> Nhà cung cấp</a>
+  </div>
+  <div class="nav-item">
+    <a href="#" class="nav-link"><i class="bi bi-cart-check-fill"></i> Đơn nhập hàng</a>
+  </div>
+
+  <div class="nav-section">Hệ thống</div>
+  <div class="nav-item">
+    <a href="#" class="nav-link"><i class="bi bi-people-fill"></i> Nhân viên</a>
+  </div>
+  <div class="nav-item">
+    <a href="#" class="nav-link"><i class="bi bi-gear-fill"></i> Cấu hình</a>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="sidebar-user">
+      <div class="avatar">NT</div>
+      <div class="user-info">
+        <div class="user-name">Nguyễn Thành</div>
+        <div class="user-role">Chủ nhà thuốc</div>
+      </div>
+      <i class="bi bi-box-arrow-right" style="margin-left:auto;color:#4a7aaa;font-size:16px;"></i>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <div>
+        <div class="topbar-title">Dashboard</div>
+        <div class="breadcrumb-bar">Nhà thuốc Thành Tâm &rsaquo; Tổng quan</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="search-box">
+        <i class="bi bi-search"></i>
+        <input type="text" placeholder="Tìm thuốc, hóa đơn...">
+      </div>
+      <div class="date-pill"><i class="bi bi-calendar3"></i> 24/05/2026</div>
+      <button class="icon-btn"><i class="bi bi-bell-fill"></i><span class="dot"></span></button>
+      <button class="icon-btn"><i class="bi bi-envelope-fill"></i></button>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+    <!-- GREETING -->
+    <div class="greeting">
+      <h1>Chào buổi chiều, Anh Thành! 👋</h1>
+      <p>Hôm nay nhà thuốc hoạt động tốt. Có 3 cảnh báo cần xem xét.</p>
+    </div>
+
+    <!-- QUICK ACTIONS -->
+    <div class="quick-actions">
+      <button class="action-btn primary"><i class="bi bi-plus-circle-fill"></i> Nhập kho mới</button>
+      <button class="action-btn"><i class="bi bi-cart-plus-fill"></i> Tạo đơn hàng</button>
+      <button class="action-btn"><i class="bi bi-person-plus-fill"></i> Thêm nhân viên</button>
+      <button class="action-btn"><i class="bi bi-file-earmark-bar-graph-fill"></i> Xuất báo cáo</button>
+      <button class="action-btn"><i class="bi bi-stars"></i> Xem dự báo AI</button>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon blue"><i class="bi bi-cash-stack"></i></div>
+        <div>
+          <div class="stat-value">12,4M</div>
+          <div class="stat-label">Doanh thu hôm nay (VNĐ)</div>
+          <div class="stat-change up"><i class="bi bi-arrow-up-short"></i> +8.2% so hôm qua</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green"><i class="bi bi-receipt-cutoff"></i></div>
+        <div>
+          <div class="stat-value">47</div>
+          <div class="stat-label">Tổng hóa đơn hôm nay</div>
+          <div class="stat-change up"><i class="bi bi-arrow-up-short"></i> +5 so hôm qua</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon orange"><i class="bi bi-exclamation-triangle-fill"></i></div>
+        <div>
+          <div class="stat-value">12</div>
+          <div class="stat-label">Thuốc sắp hết hàng</div>
+          <div class="stat-change down"><i class="bi bi-arrow-up-short"></i> +3 so hôm qua</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon red"><i class="bi bi-calendar-x-fill"></i></div>
+        <div>
+          <div class="stat-value">8</div>
+          <div class="stat-label">Sắp hết hạn (3 tháng)</div>
+          <div class="stat-change down"><i class="bi bi-dash"></i> Không đổi</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALERTS -->
+    <div class="alert-bar">
+      <div class="alert-item warning">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <div>
+          <strong>Tồn kho thấp</strong>
+          <span>Paracetamol 500mg còn 15 hộp — dưới ngưỡng tối thiểu</span>
+        </div>
+        <button class="btn-alert">Đặt hàng</button>
+      </div>
+      <div class="alert-item danger">
+        <i class="bi bi-calendar-x-fill"></i>
+        <div>
+          <strong>Sắp hết hạn</strong>
+          <span>Amoxicillin 250mg — Lô #L2401 hết hạn 15/07/2026</span>
+        </div>
+        <button class="btn-alert">Xem lô</button>
+      </div>
+      <div class="alert-item info">
+        <i class="bi bi-stars"></i>
+        <div>
+          <strong>AI Dự báo mới</strong>
+          <span>Nhu cầu tháng 6 tăng 15% — xem gợi ý nhập hàng</span>
+        </div>
+        <button class="btn-alert">Xem ngay</button>
+      </div>
+    </div>
+
+    <!-- CHARTS ROW -->
+    <div class="charts-row">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Doanh thu 7 ngày qua</div>
+            <div class="card-subtitle">Tổng: 84,6 triệu VNĐ</div>
+          </div>
+          <div class="chart-tabs">
+            <button class="tab-btn active">7 ngày</button>
+            <button class="tab-btn">30 ngày</button>
+            <button class="tab-btn">Năm</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="chart-area">
+            <div class="bar-group"><div class="bar primary" style="height:65%"></div><div class="bar accent" style="height:55%"></div></div>
+            <div class="bar-group"><div class="bar primary" style="height:80%"></div><div class="bar accent" style="height:65%"></div></div>
+            <div class="bar-group"><div class="bar primary" style="height:55%"></div><div class="bar accent" style="height:45%"></div></div>
+            <div class="bar-group"><div class="bar primary" style="height:90%"></div><div class="bar accent" style="height:75%"></div></div>
+            <div class="bar-group"><div class="bar primary" style="height:70%"></div><div class="bar accent" style="height:60%"></div></div>
+            <div class="bar-group"><div class="bar primary" style="height:85%"></div><div class="bar accent" style="height:70%"></div></div>
+            <div class="bar-group"><div class="bar primary" style="height:75%"></div><div class="bar accent" style="height:62%"></div></div>
+          </div>
+          <div class="chart-labels">
+            <div class="chart-label">18/5</div>
+            <div class="chart-label">19/5</div>
+            <div class="chart-label">20/5</div>
+            <div class="chart-label">21/5</div>
+            <div class="chart-label">22/5</div>
+            <div class="chart-label">23/5</div>
+            <div class="chart-label">24/5</div>
+          </div>
+          <div style="display:flex;gap:16px;margin-top:12px;">
+            <span style="font-size:11px;color:var(--text-muted);display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:2px;background:var(--primary);display:inline-block"></span> Doanh thu</span>
+            <span style="font-size:11px;color:var(--text-muted);display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:2px;background:var(--accent);opacity:.6;display:inline-block"></span> Chi phí nhập</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Top 5 thuốc bán chạy</div>
+            <div class="card-subtitle">Tháng 5/2026</div>
+          </div>
+          <a href="#" class="view-all">Xem tất cả</a>
+        </div>
+        <div class="card-body">
+          <ul class="product-list">
+            <li class="product-item">
+              <div class="product-rank gold">1</div>
+              <div>
+                <div class="product-name">Paracetamol 500mg</div>
+                <div class="product-meta">1.240 hộp</div>
+              </div>
+              <div class="product-value">8,68M</div>
+            </li>
+            <li class="product-item">
+              <div class="product-rank silver">2</div>
+              <div>
+                <div class="product-name">Vitamin C 1000mg</div>
+                <div class="product-meta">980 hộp</div>
+              </div>
+              <div class="product-value">5,88M</div>
+            </li>
+            <li class="product-item">
+              <div class="product-rank bronze">3</div>
+              <div>
+                <div class="product-name">Amoxicillin 500mg</div>
+                <div class="product-meta">620 hộp</div>
+              </div>
+              <div class="product-value">4,34M</div>
+            </li>
+            <li class="product-item">
+              <div class="product-rank">4</div>
+              <div>
+                <div class="product-name">Omeprazole 20mg</div>
+                <div class="product-meta">540 hộp</div>
+              </div>
+              <div class="product-value">3,24M</div>
+            </li>
+            <li class="product-item">
+              <div class="product-rank">5</div>
+              <div>
+                <div class="product-name">Cetirizine 10mg</div>
+                <div class="product-meta">410 hộp</div>
+              </div>
+              <div class="product-value">2,46M</div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI FORECAST -->
+    <div class="card ai-card">
+      <div class="ai-header">
+        <div class="ai-title">
+          <i class="bi bi-stars" style="color:#7eb8ff"></i>
+          Dự báo AI tháng 6/2026
+          <span class="ai-badge">Gemini AI</span>
+        </div>
+        <a href="#" class="view-all" style="color:#7eb8ff">Xem chi tiết</a>
+      </div>
+      <div class="ai-body">
+        <div class="forecast-grid">
+          <div class="forecast-item">
+            <div class="forecast-drug">Paracetamol 500mg</div>
+            <div class="forecast-bar-wrap"><div class="forecast-bar up" style="width:85%"></div></div>
+            <div class="forecast-meta">
+              <span class="forecast-val" style="color:var(--primary)">1.450 hộp</span>
+              <span class="forecast-trend up"><i class="bi bi-arrow-up-short"></i>+17%</span>
+            </div>
+          </div>
+          <div class="forecast-item">
+            <div class="forecast-drug">Vitamin C 1000mg</div>
+            <div class="forecast-bar-wrap"><div class="forecast-bar up" style="width:70%"></div></div>
+            <div class="forecast-meta">
+              <span class="forecast-val" style="color:var(--primary)">1.120 hộp</span>
+              <span class="forecast-trend up"><i class="bi bi-arrow-up-short"></i>+14%</span>
+            </div>
+          </div>
+          <div class="forecast-item">
+            <div class="forecast-drug">Amoxicillin 500mg</div>
+            <div class="forecast-bar-wrap"><div class="forecast-bar down" style="width:45%"></div></div>
+            <div class="forecast-meta">
+              <span class="forecast-val" style="color:var(--primary)">580 hộp</span>
+              <span class="forecast-trend down"><i class="bi bi-arrow-down-short"></i>-6%</span>
+            </div>
+          </div>
+          <div class="forecast-item">
+            <div class="forecast-drug">Omeprazole 20mg</div>
+            <div class="forecast-bar-wrap"><div class="forecast-bar up" style="width:60%"></div></div>
+            <div class="forecast-meta">
+              <span class="forecast-val" style="color:var(--primary)">610 hộp</span>
+              <span class="forecast-trend up"><i class="bi bi-arrow-up-short"></i>+13%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM TABLES -->
+    <div class="tables-row">
+      <div class="card">
+        <div class="card-header" style="margin-bottom:0">
+          <div>
+            <div class="card-title">Đơn nhập hàng gần đây</div>
+          </div>
+          <a href="#" class="view-all">Xem tất cả</a>
+        </div>
+        <div class="card-body table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nhà cung cấp</th>
+                <th>Ngày</th>
+                <th>Giá trị</th>
+                <th>Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Dược Hậu Giang</strong></td>
+                <td style="color:var(--text-muted)">22/05</td>
+                <td style="font-weight:600;color:var(--primary)">14,2M</td>
+                <td><span class="badge badge-success">Đã nhận</span></td>
+              </tr>
+              <tr>
+                <td><strong>Imexpharm</strong></td>
+                <td style="color:var(--text-muted)">21/05</td>
+                <td style="font-weight:600;color:var(--primary)">8,7M</td>
+                <td><span class="badge badge-warning">Đang giao</span></td>
+              </tr>
+              <tr>
+                <td><strong>Pymepharco</strong></td>
+                <td style="color:var(--text-muted)">20/05</td>
+                <td style="font-weight:600;color:var(--primary)">5,1M</td>
+                <td><span class="badge badge-info">Đã đặt</span></td>
+              </tr>
+              <tr>
+                <td><strong>Dược Bình Định</strong></td>
+                <td style="color:var(--text-muted)">18/05</td>
+                <td style="font-weight:600;color:var(--primary)">3,4M</td>
+                <td><span class="badge badge-success">Đã nhận</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header" style="margin-bottom:0">
+          <div>
+            <div class="card-title">Thuốc sắp hết hạn</div>
+          </div>
+          <a href="#" class="view-all">Xem tất cả</a>
+        </div>
+        <div class="card-body table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tên thuốc</th>
+                <th>Số lô</th>
+                <th>HSD</th>
+                <th>Loại</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Amoxicillin 250mg</strong></td>
+                <td style="color:var(--text-muted)">L2401</td>
+                <td style="color:var(--danger);font-weight:600">15/07/26</td>
+                <td><span class="badge badge-rx">Kê đơn</span></td>
+              </tr>
+              <tr>
+                <td><strong>Metformin 500mg</strong></td>
+                <td style="color:var(--text-muted)">L2315</td>
+                <td style="color:var(--warning);font-weight:600">02/08/26</td>
+                <td><span class="badge badge-rx">Kê đơn</span></td>
+              </tr>
+              <tr>
+                <td><strong>Cetirizine 10mg</strong></td>
+                <td style="color:var(--text-muted)">L2318</td>
+                <td style="color:var(--warning);font-weight:600">20/08/26</td>
+                <td><span class="badge badge-otc">OTC</span></td>
+              </tr>
+              <tr>
+                <td><strong>Vitamin B Complex</strong></td>
+                <td style="color:var(--text-muted)">L2402</td>
+                <td style="color:var(--text-muted);font-weight:600">05/09/26</td>
+                <td><span class="badge badge-otc">OTC</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    this.closest('.chart-tabs').querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>
